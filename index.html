@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalizador de Armas Tático</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b00;
+            --primary-dark: #cc5500;
+            --dark: #121212;
+            --darker: #0a0a0a;
+            --light: #e0e0e0;
+            --gray: #333;
+            --light-gray: #444;
+            --category-barrel: #8e44ad;
+            --category-underbarrel: #3498db;
+            --category-sights: #f39c12;
+            --category-ammo: #e74c3c;
+            --category-stock: #2ecc71;
+            --category-magazine: #1abc9c;
+            --category-other: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--darker);
+            padding: 20px;
+            border-right: 1px solid var(--gray);
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .logo i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), #ff9a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .category {
+            margin-bottom: 25px;
+        }
+        
+        .category h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .category h3 i {
+            font-size: 12px;
+        }
+        
+        .gun-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .gun-option {
+            padding: 12px 15px;
+            background-color: var(--gray);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+        
+        .gun-option:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .gun-option.active {
+            border-left: 3px solid var(--primary);
+            background-color: var(--light-gray);
+        }
+        
+        .gun-option i {
+            color: var(--primary);
+            font-size: 16px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .gun-display-container {
+            display: flex;
+            gap: 30px;
+            background-color: var(--darker);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--gray);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gun-image-container {
+            width: 400px;
+            height: 250px;
+            background-color: var(--dark);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--gray);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gun-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        
+        .gun-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .gun-stats {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .gun-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .gun-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .gun-caliber {
+            background-color: var(--gray);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background-color: var(--dark);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--gray);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .stat-bar {
+            height: 5px;
+            background-color: var(--gray);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .stat-bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Attachments */
+        .attachments-container {
+            background-color: var(--darker);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--gray);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .attachments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .attachments-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .attachment-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .attachment-category {
+            border-bottom: 1px solid var(--gray);
+            padding-bottom: 15px;
+        }
+        
+        .attachment-category:last-child {
+            border-bottom: none;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .category-header i {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .barrel-category .category-header i {
+            background-color: var(--category-barrel);
+        }
+        
+        .underbarrel-category .category-header i {
+            background-color: var(--category-underbarrel);
+        }
+        
+        .sights-category .category-header i {
+            background-color: var(--category-sights);
+        }
+        
+        .ammo-category .category-header i {
+            background-color: var(--category-ammo);
+        }
+        
+        .stock-category .category-header i {
+            background-color: var(--category-stock);
+        }
+        
+        .magazine-category .category-header i {
+            background-color: var(--category-magazine);
+        }
+        
+        .other-category .category-header i {
+            background-color: var(--category-other);
+        }
+        
+        .attachment-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .attachment-slot {
+            background-color: var(--dark);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid var(--gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .attachment-slot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .attachment-slot.active {
+            border-color: var(--primary);
+            background-color: rgba(255, 107, 0, 0.1);
+        }
+        
+        .barrel-category .attachment-slot.active {
+            border-color: var(--category-barrel);
+            background-color: rgba(142, 68, 173, 0.1);
+        }
+        
+        .underbarrel-category .attachment-slot.active {
+            border-color: var(--category-underbarrel);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .sights-category .attachment-slot.active {
+            border-color: var(--category-sights);
+            background-color: rgba(243, 156, 18, 0.1);
+        }
+        
+        .ammo-category .attachment-slot.active {
+            border-color: var(--category-ammo);
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .stock-category .attachment-slot.active {
+            border-color: var(--category-stock);
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+        
+        .magazine-category .attachment-slot.active {
+            border-color: var(--category-magazine);
+            background-color: rgba(26, 188, 156, 0.1);
+        }
+        
+        .other-category .attachment-slot.active {
+            border-color: var(--category-other);
+            background-color: rgba(155, 89, 182, 0.1);
+        }
+        
+        .attachment-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--gray);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .barrel-category .attachment-icon {
+            color: var(--category-barrel);
+        }
+        
+        .underbarrel-category .attachment-icon {
+            color: var(--category-underbarrel);
+        }
+        
+        .sights-category .attachment-icon {
+            color: var(--category-sights);
+        }
+        
+        .ammo-category .attachment-icon {
+            color: var(--category-ammo);
+        }
+        
+        .stock-category .attachment-icon {
+            color: var(--category-stock);
+        }
+        
+        .magazine-category .attachment-icon {
+            color: var(--category-magazine);
+        }
+        
+        .other-category .attachment-icon {
+            color: var(--category-other);
+        }
+        
+        .attachment-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .attachment-stats {
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .attachment-stats span {
+            color: #4CAF50;
+        }
+        
+        .attachment-stats span.negative {
+            color: #F44336;
+        }
+        
+        /* Review Section */
+        .review-section {
+            background-color: var(--darker);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--gray);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+        }
+
+        .review-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .review-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 10px;
+            background-color: var(--dark);
+            border: 1px solid var(--gray);
+            border-radius: 5px;
+            color: var(--light);
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            align-self: flex-start;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .success-message {
+            color: #4CAF50;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message {
+            color: #F44336;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        /* Contact Section */
+        #contato {
+            background-color: var(--darker);
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid var(--gray);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        #contato h2 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #contato iframe {
+            border: none;
+            border-radius: 8px;
+            background-color: var(--dark);
+            min-height: 800px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .gun-display-container {
+                flex-direction: column;
+            }
+            
+            .gun-image-container {
+                width: 100%;
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            #contato {
+                padding: 20px;
+            }
+            
+            #contato iframe {
+                height: 600px;
+                min-height: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-gun"></i>
+                <h1>Tactical Customizer</h1>
+            </div>
+            
+            <div class="category">
+                <h3><i class="fas fa-crosshairs"></i> Assault Rifles</h3>
+                <div class="gun-list" id="assaultRifles"></div>
+            </div>
+            
+            <div class="category">
+                <h3><i class="fas fa-bullseye"></i> Sniper Rifles</h3>
+                <div class="gun-list" id="sniperRifles"></div>
+            </div>
+            
+            <div class="category">
+                <h3><i class="fas fa-arrows-left-right"></i> SMGs</h3>
+                <div class="gun-list" id="smgs"></div>
+            </div>
+            
+            <div class="category">
+                <h3><i class="fas fa-hand-fist"></i> Pistols</h3>
+                <div class="gun-list" id="pistols"></div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="gun-display-container">
+                <div class="gun-image-container">
+                    <img id="gunImage" class="gun-image" src="" alt="Selected Gun">
+                </div>
+                
+                <div class="gun-stats">
+                    <div class="gun-header">
+                        <div class="gun-name" id="gunName">Select a weapon</div>
+                        <div class="gun-caliber" id="gunCaliber">CALIBER</div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Vertical Recoil</span>
+                                <span id="verticalRecoilValue">0</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="verticalRecoilBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Horizontal Recoil</span>
+                                <span id="horizontalRecoilValue">0</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="horizontalRecoilBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Ergonomics</span>
+                                <span id="ergonomicsValue">0</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="ergonomicsBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Muzzle Velocity</span>
+                                <span id="muzzleVelocityValue">0 m/s</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="muzzleVelocityBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Magazine Capacity</span>
+                                <span id="magCapacityValue">0</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="magCapacityBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">
+                                <span>Weight</span>
+                                <span id="weightValue">0 kg</span>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="weightBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="attachments-container">
+                <div class="attachments-header">
+                    <div class="attachments-title">Attachments</div>
+                    <div class="attachments-count" id="attachmentsCount">0 selected</div>
+                </div>
+                
+                <div class="attachment-categories" id="attachmentCategories">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Review Section -->
+            <div class="review-section">
+                <h3 class="review-title">Deixe sua Avaliação</h3>
+                <form id="reviewForm" class="review-form">
+                    <div class="form-group">
+                        <label for="reviewerName">Seu Nome:</label>
+                        <input type="text" id="reviewerName" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reviewerEmail">Seu Email:</label>
+                        <input type="email" id="reviewerEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reviewRating">Avaliação:</label>
+                        <select id="reviewRating" name="rating" required>
+                            <option value="">Selecione uma avaliação</option>
+                            <option value="5">★★★★★ - Excelente</option>
+                            <option value="4">★★★★ - Bom</option>
+                            <option value="3">★★★ - Médio</option>
+                            <option value="2">★★ - Ruim</option>
+                            <option value="1">★ - Péssimo</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reviewMessage">Seu Feedback:</label>
+                        <textarea id="reviewMessage" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Enviar Avaliação</button>
+                    
+                    <div id="successMessage" class="success-message">
+                        Obrigado por sua avaliação! Seu feedback foi registrado com sucesso.
+                    </div>
+                    
+                    <div id="errorMessage" class="error-message">
+                        Ocorreu um erro ao enviar sua avaliação. Por favor, tente novamente.
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Contact Section -->
+            <section id="contato">
+                <h2><i class="fas fa-envelope"></i> Entre em contato</h2>
+                <iframe
+                  src="https://docs.google.com/forms/d/e/1FAIpQLSdA4ROa8GmIPJ3ki87WVDwiQLN7u23EOF5_LLUCKwXzmDpfXA/viewform?usp=header"
+                  width="100%"
+                  height="800"
+                  frameborder="0"
+                  marginheight="0"
+                  marginwidth="0">
+                  Carregando formulário de contato...
+                </iframe>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA ========== //
+        const guns = [
+            // Assault Rifles
+            {
+                id: "ak47",
+                name: "AK-47",
+                category: "assault",
+                image: "https://via.placeholder.com/400x200/333/fff?text=AK-47",
+                stats: {
+                    verticalRecoil: 72,
+                    horizontalRecoil: 45,
+                    ergonomics: 45,
+                    caliber: "7.62x39mm",
+                    muzzleVelocity: 715,
+                    magCapacity: 30,
+                    weight: 3.8
+                },
+                attachments: {
+                    barrel: ["compensator", "muzzle_brake", "suppressor", "flash_hider", "heavy_barrel"],
+                    underbarrel: ["vertical_grip", "angled_grip", "bipod", "laser", "tactical_grip"],
+                    sights: ["red_dot", "holo_sight", "acog", "iron_sights", "hybrid_scope"],
+                    ammo: ["fmj", "hollow_point", "armor_piercing", "tracer"],
+                    stock: ["tactical_stock", "heavy_stock", "collapsible_stock"],
+                    magazine: ["extended_mag", "drum_mag", "quick_mag"],
+                    other: ["tactical_light", "sling", "rail_cover"]
+                }
+            },
+            {
+                id: "m4a1",
+                name: "M4A1",
+                category: "assault",
+                image: "https://via.placeholder.com/400x200/333/fff?text=M4A1",
+                stats: {
+                    verticalRecoil: 58,
+                    horizontalRecoil: 35,
+                    ergonomics: 65,
+                    caliber: "5.56x45mm",
+                    muzzleVelocity: 880,
+                    magCapacity: 30,
+                    weight: 3.4
+                },
+                attachments: {
+                    barrel: ["m4_compensator", "m4_muzzle_brake", "suppressor", "flash_hider"],
+                    underbarrel: ["vertical_grip", "angled_grip", "laser"],
+                    sights: ["red_dot", "holo_sight", "acog", "iron_sights"],
+                    ammo: ["fmj", "hollow_point", "armor_piercing"],
+                    stock: ["collapsible_stock", "tactical_stock"],
+                    magazine: ["extended_mag", "quick_mag"],
+                    other: ["tactical_light", "rail_cover"]
+                }
+            },
+            // Sniper Rifles
+            {
+                id: "awp",
+                name: "AWP",
+                category: "sniper",
+                image: "https://via.placeholder.com/400x200/333/fff?text=AWP",
+                stats: {
+                    verticalRecoil: 85,
+                    horizontalRecoil: 25,
+                    ergonomics: 30,
+                    caliber: ".338 Lapua",
+                    muzzleVelocity: 915,
+                    magCapacity: 5,
+                    weight: 6.5
+                },
+                attachments: {
+                    barrel: ["sniper_suppressor", "muzzle_brake"],
+                    underbarrel: ["bipod"],
+                    sights: ["sniper_scope_8x", "sniper_scope_12x", "variable_scope"],
+                    ammo: ["armor_piercing", "hollow_point"],
+                    stock: ["heavy_stock", "adjustable_stock"],
+                    magazine: ["extended_mag"],
+                    other: ["scope_mount", "cheek_rest"]
+                }
+            },
+            // SMGs
+            {
+                id: "mp5",
+                name: "MP5",
+                category: "smg",
+                image: "https://via.placeholder.com/400x200/333/fff?text=MP5",
+                stats: {
+                    verticalRecoil: 40,
+                    horizontalRecoil: 30,
+                    ergonomics: 70,
+                    caliber: "9x19mm",
+                    muzzleVelocity: 400,
+                    magCapacity: 30,
+                    weight: 2.5
+                },
+                attachments: {
+                    barrel: ["mp5_suppressor", "flash_hider"],
+                    underbarrel: ["vertical_grip", "laser"],
+                    sights: ["red_dot", "holo_sight", "iron_sights"],
+                    ammo: ["fmj", "hollow_point", "tracer"],
+                    stock: ["collapsible_stock", "tactical_stock"],
+                    magazine: ["extended_mag", "quick_mag"],
+                    other: ["tactical_light"]
+                }
+            },
+            // Pistols
+            {
+                id: "glock",
+                name: "Glock 17",
+                category: "pistol",
+                image: "https://via.placeholder.com/400x200/333/fff?text=Glock+17",
+                stats: {
+                    verticalRecoil: 25,
+                    horizontalRecoil: 20,
+                    ergonomics: 80,
+                    caliber: "9x19mm",
+                    muzzleVelocity: 375,
+                    magCapacity: 17,
+                    weight: 0.6
+                },
+                attachments: {
+                    barrel: ["pistol_suppressor", "compensator"],
+                    underbarrel: ["laser"],
+                    sights: ["pistol_red_dot", "iron_sights"],
+                    ammo: ["fmj", "hollow_point"],
+                    magazine: ["extended_mag"],
+                    other: ["tactical_light"]
+                }
+            }
+        ];
+
+        const attachments = {
+            // Barrel Attachments
+            compensator: {
+                name: "Compensator",
+                category: "barrel",
+                icon: "fas fa-arrows-up-down",
+                stats: { verticalRecoil: -15, horizontalRecoil: -10, ergonomics: -2 }
+            },
+            muzzle_brake: {
+                name: "Muzzle Brake",
+                category: "barrel",
+                icon: "fas fa-arrows-up-down",
+                stats: { verticalRecoil: -20, horizontalRecoil: -5, ergonomics: -3 }
+            },
+            suppressor: {
+                name: "Suppressor",
+                category: "barrel",
+                icon: "fas fa-volume-xmark",
+                stats: { verticalRecoil: -5, horizontalRecoil: -5, ergonomics: -5, muzzleVelocity: 10 }
+            },
+            flash_hider: {
+                name: "Flash Hider",
+                category: "barrel",
+                icon: "fas fa-sun",
+                stats: { verticalRecoil: -10, horizontalRecoil: -8, ergonomics: -1 }
+            },
+            heavy_barrel: {
+                name: "Heavy Barrel",
+                category: "barrel",
+                icon: "fas fa-weight-hanging",
+                stats: { verticalRecoil: -25, horizontalRecoil: -15, ergonomics: -8, muzzleVelocity: 50, weight: 0.3 }
+            },
+            m4_compensator: {
+                name: "M4 Compensator",
+                category: "barrel",
+                icon: "fas fa-arrows-up-down",
+                stats: { verticalRecoil: -18, horizontalRecoil: -12, ergonomics: -3 }
+            },
+            m4_muzzle_brake: {
+                name: "M4 Muzzle Brake",
+                category: "barrel",
+                icon: "fas fa-arrows-up-down",
+                stats: { verticalRecoil: -22, horizontalRecoil: -8, ergonomics: -4 }
+            },
+            mp5_suppressor: {
+                name: "MP5 Suppressor",
+                category: "barrel",
+                icon: "fas fa-volume-xmark",
+                stats: { verticalRecoil: -4, horizontalRecoil: -4, ergonomics: -4, muzzleVelocity: 8 }
+            },
+            pistol_suppressor: {
+                name: "Pistol Suppressor",
+                category: "barrel",
+                icon: "fas fa-volume-xmark",
+                stats: { verticalRecoil: -3, horizontalRecoil: -3, ergonomics: -3, muzzleVelocity: 5 }
+            },
+            sniper_suppressor: {
+                name: "Sniper Suppressor",
+                category: "barrel",
+                icon: "fas fa-volume-xmark",
+                stats: { verticalRecoil: -8, horizontalRecoil: -8, ergonomics: -6, muzzleVelocity: 15 }
+            },
+            
+            // Underbarrel Attachments
+            vertical_grip: {
+                name: "Vertical Grip",
+                category: "underbarrel",
+                icon: "fas fa-grip-vertical",
+                stats: { verticalRecoil: -12, horizontalRecoil: -5, ergonomics: 5, weight: 0.2 }
+            },
+            angled_grip: {
+                name: "Angled Grip",
+                category: "underbarrel",
+                icon: "fas fa-grip",
+                stats: { verticalRecoil: -8, horizontalRecoil: -8, ergonomics: 8, weight: 0.15 }
+            },
+            bipod: {
+                name: "Bipod",
+                category: "underbarrel",
+                icon: "fas fa-arrows-up-down-left-right",
+                stats: { verticalRecoil: -25, horizontalRecoil: -20, ergonomics: -10, weight: 0.5 }
+            },
+            laser: {
+                name: "Laser Sight",
+                category: "underbarrel",
+                icon: "fas fa-bullseye",
+                stats: { ergonomics: 3, weight: 0.1 }
+            },
+            tactical_grip: {
+                name: "Tactical Grip",
+                category: "underbarrel",
+                icon: "fas fa-grip",
+                stats: { verticalRecoil: -10, horizontalRecoil: -10, ergonomics: 6, weight: 0.18 }
+            },
+            
+            // Sights
+            red_dot: {
+                name: "Red Dot Sight",
+                category: "sights",
+                icon: "fas fa-dot-circle",
+                stats: { ergonomics: 3, weight: 0.15 }
+            },
+            holo_sight: {
+                name: "Holographic Sight",
+                category: "sights",
+                icon: "fas fa-circle-notch",
+                stats: { ergonomics: 2, weight: 0.2 }
+            },
+            acog: {
+                name: "ACOG Scope",
+                category: "sights",
+                icon: "fas fa-crosshairs",
+                stats: { ergonomics: -4, weight: 0.3 }
+            },
+            iron_sights: {
+                name: "Iron Sights",
+                category: "sights",
+                icon: "fas fa-arrows-up-down-left-right",
+                stats: { ergonomics: 0, weight: 0 }
+            },
+            hybrid_scope: {
+                name: "Hybrid Scope",
+                category: "sights",
+                icon: "fas fa-eye",
+                stats: { ergonomics: -2, weight: 0.35 }
+            },
+            sniper_scope_8x: {
+                name: "8x Scope",
+                category: "sights",
+                icon: "fas fa-crosshairs",
+                stats: { ergonomics: -8, weight: 0.5 }
+            },
+            sniper_scope_12x: {
+                name: "12x Scope",
+                category: "sights",
+                icon: "fas fa-crosshairs",
+                stats: { ergonomics: -10, weight: 0.6 }
+            },
+            variable_scope: {
+                name: "Variable Scope",
+                category: "sights",
+                icon: "fas fa-sliders",
+                stats: { ergonomics: -6, weight: 0.45 }
+            },
+            pistol_red_dot: {
+                name: "Pistol Red Dot",
+                category: "sights",
+                icon: "fas fa-dot-circle",
+                stats: { ergonomics: 2, weight: 0.1 }
+            },
+            
+            // Ammo
+            fmj: {
+                name: "FMJ Rounds",
+                category: "ammo",
+                icon: "fas fa-circle",
+                stats: { muzzleVelocity: 10, weight: 0.1 }
+            },
+            hollow_point: {
+                name: "Hollow Point",
+                category: "ammo",
+                icon: "fas fa-circle",
+                stats: { muzzleVelocity: -5, weight: 0.1 }
+            },
+            armor_piercing: {
+                name: "Armor Piercing",
+                category: "ammo",
+                icon: "fas fa-shield",
+                stats: { muzzleVelocity: 15, weight: 0.15 }
+            },
+            tracer: {
+                name: "Tracer Rounds",
+                category: "ammo",
+                icon: "fas fa-fire",
+                stats: { muzzleVelocity: 5, weight: 0.1 }
+            },
+            
+            // Stocks
+            tactical_stock: {
+                name: "Tactical Stock",
+                category: "stock",
+                icon: "fas fa-chair",
+                stats: { verticalRecoil: -10, horizontalRecoil: -5, ergonomics: 8, weight: 0.3 }
+            },
+            heavy_stock: {
+                name: "Heavy Stock",
+                category: "stock",
+                icon: "fas fa-weight-hanging",
+                stats: { verticalRecoil: -15, horizontalRecoil: -10, ergonomics: -5, weight: 0.5 }
+            },
+            collapsible_stock: {
+                name: "Collapsible Stock",
+                category: "stock",
+                icon: "fas fa-compress",
+                stats: { verticalRecoil: 5, horizontalRecoil: 5, ergonomics: 12, weight: -0.2 }
+            },
+            adjustable_stock: {
+                name: "Adjustable Stock",
+                category: "stock",
+                icon: "fas fa-sliders",
+                stats: { verticalRecoil: -8, horizontalRecoil: -8, ergonomics: 10, weight: 0.25 }
+            },
+            
+            // Magazines
+            extended_mag: {
+                name: "Extended Mag",
+                category: "magazine",
+                icon: "fas fa-box-open",
+                stats: { magCapacity: 10, ergonomics: -3, weight: 0.2 }
+            },
+            drum_mag: {
+                name: "Drum Mag",
+                category: "magazine",
+                icon: "fas fa-drum",
+                stats: { magCapacity: 50, ergonomics: -10, weight: 0.8 }
+            },
+            quick_mag: {
+                name: "Quick Mag",
+                category: "magazine",
+                icon: "fas fa-bolt",
+                stats: { ergonomics: 5, weight: 0.1 }
+            },
+            
+            // Other
+            tactical_light: {
+                name: "Tactical Light",
+                category: "other",
+                icon: "fas fa-lightbulb",
+                stats: { ergonomics: 1, weight: 0.15 }
+            },
+            sling: {
+                name: "Sling",
+                category: "other",
+                icon: "fas fa-route",
+                stats: { ergonomics: 3, weight: 0.1 }
+            },
+            rail_cover: {
+                name: "Rail Cover",
+                category: "other",
+                icon: "fas fa-grip",
+                stats: { ergonomics: 2, weight: 0.05 }
+            },
+            scope_mount: {
+                name: "Scope Mount",
+                category: "other",
+                icon: "fas fa-camera",
+                stats: { ergonomics: -1, weight: 0.1 }
+            },
+            cheek_rest: {
+                name: "Cheek Rest",
+                category: "other",
+                icon: "fas fa-head-side",
+                stats: { ergonomics: 4, weight: 0.1 }
+            }
+        };
+
+        const categories = [
+            { id: "barrel", name: "Barrel", icon: "fas fa-arrows-up-down" },
+            { id: "underbarrel", name: "Underbarrel", icon: "fas fa-grip" },
+            { id: "sights", name: "Sights", icon: "fas fa-crosshairs" },
+            { id: "ammo", name: "Ammo", icon: "fas fa-bullseye" },
+            { id: "stock", name: "Stock", icon: "fas fa-chair" },
+            { id: "magazine", name: "Magazine", icon: "fas fa-box-open" },
+            { id: "other", name: "Other", icon: "fas fa-plus" }
+        ];
+
+        // ========== STATE ========== //
+        let currentGun = null;
+        let selectedAttachments = {
+            barrel: null,
+            underbarrel: null,
+            sights: null,
+            ammo: null,
+            stock: null,
+            magazine: null,
+            other: null
+        };
+
+        // ========== INITIALIZATION ========== //
+        document.addEventListener('DOMContentLoaded', function() {
+            populateGunLists();
+            populateAttachmentCategories();
+            
+            // Set default gun
+            if (guns.length > 0) {
+                selectGun(guns[0]);
+            }
+        });
+
+        // ========== FUNCTIONS ========== //
+        function populateGunLists() {
+            const assaultRifles = document.getElementById('assaultRifles');
+            const sniperRifles = document.getElementById('sniperRifles');
+            const smgs = document.getElementById('smgs');
+            const pistols = document.getElementById('pistols');
+            
+            guns.forEach(gun => {
+                const element = document.createElement('div');
+                element.className = 'gun-option';
+                element.innerHTML = `
+                    <i class="fas fa-gun"></i>
+                    <span>${gun.name}</span>
+                `;
+                element.addEventListener('click', () => selectGun(gun));
+                
+                switch(gun.category) {
+                    case 'assault':
+                        assaultRifles.appendChild(element);
+                        break;
+                    case 'sniper':
+                        sniperRifles.appendChild(element);
+                        break;
+                    case 'smg':
+                        smgs.appendChild(element);
+                        break;
+                    case 'pistol':
+                        pistols.appendChild(element);
+                        break;
+                }
+            });
+        }
+
+        function populateAttachmentCategories() {
+            const container = document.getElementById('attachmentCategories');
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const categoryElement = document.createElement('div');
+                categoryElement.className = `attachment-category ${category.id}-category`;
+                
+                categoryElement.innerHTML = `
+                    <div class="category-header">
+                        <i class="${category.icon}"></i>
+                        <span>${category.name}</span>
+                    </div>
+                    <div class="attachment-slots" id="${category.id}Slots"></div>
+                `;
+                
+                container.appendChild(categoryElement);
+            });
+        }
+
+        function selectGun(gun) {
+            // Update UI
+            document.querySelectorAll('.gun-option').forEach(el => {
+                el.classList.remove('active');
+                if (el.textContent.includes(gun.name)) {
+                    el.classList.add('active');
+                }
+            });
+            
+            // Update gun display
+            document.getElementById('gunName').textContent = gun.name;
+            document.getElementById('gunCaliber').textContent = gun.stats.caliber;
+            document.getElementById('gunImage').src = gun.image;
+            document.getElementById('gunImage').alt = gun.name;
+            
+            // Reset attachments
+            selectedAttachments = {
+                barrel: null,
+                underbarrel: null,
+                sights: null,
+                ammo: null,
+                stock: null,
+                magazine: null,
+                other: null
+            };
+            
+            // Update stats
+            updateStats(gun);
+            
+            // Update attachment slots
+            updateAttachmentSlots(gun);
+            
+            // Update current gun
+            currentGun = gun;
+        }
+
+        function updateAttachmentSlots(gun) {
+            categories.forEach(category => {
+                const container = document.getElementById(`${category.id}Slots`);
+                container.innerHTML = '';
+                
+                if (gun.attachments[category.id]) {
+                    gun.attachments[category.id].forEach(attachmentId => {
+                        const attachment = attachments[attachmentId];
+                        if (attachment) {
+                            const element = document.createElement('div');
+                            element.className = 'attachment-slot';
+                            element.innerHTML = `
+                                <div class="attachment-icon">
+                                    <i class="${attachment.icon}"></i>
+                                </div>
+                                <div class="attachment-name">${attachment.name}</div>
+                                <div class="attachment-stats">
+                                    ${formatAttachmentStats(attachment.stats)}
+                                </div>
+                            `;
+                            
+                            element.addEventListener('click', () => {
+                                selectAttachment(category.id, attachmentId);
+                            });
+                            
+                            container.appendChild(element);
+                        }
+                    });
+                } else {
+                    container.innerHTML = '<div class="no-attachments">No attachments available</div>';
+                }
+            });
+        }
+
+        function selectAttachment(category, attachmentId) {
+            // Toggle selection
+            if (selectedAttachments[category] === attachmentId) {
+                selectedAttachments[category] = null;
+            } else {
+                selectedAttachments[category] = attachmentId;
+            }
+            
+            // Update UI
+            updateAttachmentSelectionUI();
+            updateStats(currentGun);
+        }
+
+        function updateAttachmentSelectionUI() {
+            // Clear all active states
+            document.querySelectorAll('.attachment-slot').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Set active state for selected attachments
+            let selectedCount = 0;
+            Object.entries(selectedAttachments).forEach(([category, attachmentId]) => {
+                if (attachmentId) {
+                    selectedCount++;
+                    document.querySelectorAll(`#${category}Slots .attachment-slot`).forEach(el => {
+                        if (el.textContent.includes(attachments[attachmentId].name)) {
+                            el.classList.add('active');
+                        }
+                    });
+                }
+            });
+            
+            // Update selected count
+            document.getElementById('attachmentsCount').textContent = `${selectedCount} selected`;
+        }
+
+        function updateStats(gun) {
+            if (!gun) return;
+            
+            // Calculate base stats
+            let stats = {
+                verticalRecoil: gun.stats.verticalRecoil,
+                horizontalRecoil: gun.stats.horizontalRecoil,
+                ergonomics: gun.stats.ergonomics,
+                muzzleVelocity: gun.stats.muzzleVelocity,
+                magCapacity: gun.stats.magCapacity,
+                weight: gun.stats.weight
+            };
+            
+            // Apply attachment modifiers
+            Object.values(selectedAttachments).forEach(attachmentId => {
+                if (attachmentId) {
+                    const attachment = attachments[attachmentId];
+                    Object.entries(attachment.stats).forEach(([stat, value]) => {
+                        stats[stat] = (stats[stat] || 0) + value;
+                    });
+                }
+            });
+            
+            // Ensure stats don't go below 0
+            stats.verticalRecoil = Math.max(0, stats.verticalRecoil);
+            stats.horizontalRecoil = Math.max(0, stats.horizontalRecoil);
+            stats.ergonomics = Math.max(0, stats.ergonomics);
+            stats.muzzleVelocity = Math.max(0, stats.muzzleVelocity);
+            stats.magCapacity = Math.max(1, stats.magCapacity);
+            stats.weight = Math.max(0.1, stats.weight);
+            
+            // Update stat values
+            document.getElementById('verticalRecoilValue').textContent = Math.round(stats.verticalRecoil);
+            document.getElementById('horizontalRecoilValue').textContent = Math.round(stats.horizontalRecoil);
+            document.getElementById('ergonomicsValue').textContent = Math.round(stats.ergonomics);
+            document.getElementById('muzzleVelocityValue').textContent = `${Math.round(stats.muzzleVelocity)} m/s`;
+            document.getElementById('magCapacityValue').textContent = Math.round(stats.magCapacity);
+            document.getElementById('weightValue').textContent = `${stats.weight.toFixed(1)} kg`;
+            
+            // Update stat bars (assuming max values for scaling)
+            updateStatBar('verticalRecoilBar', stats.verticalRecoil, 100);
+            updateStatBar('horizontalRecoilBar', stats.horizontalRecoil, 100);
+            updateStatBar('ergonomicsBar', stats.ergonomics, 100);
+            updateStatBar('muzzleVelocityBar', stats.muzzleVelocity, 1200);
+            updateStatBar('magCapacityBar', stats.magCapacity, 60);
+            updateStatBar('weightBar', stats.weight, 10, true); // Inverted (lower is better)
+        }
+
+        function updateStatBar(elementId, value, max, inverted = false) {
+            const element = document.getElementById(elementId);
+            let percentage = (value / max) * 100;
+            
+            if (inverted) {
+                percentage = 100 - percentage;
+            }
+            
+            percentage = Math.min(100, Math.max(0, percentage));
+            element.style.width = `${percentage}%`;
+        }
+
+        function formatAttachmentStats(stats) {
+            let html = '';
+            Object.entries(stats).forEach(([stat, value]) => {
+                const statName = stat.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                const isNegative = value < 0;
+                const displayValue = isNegative ? value : `+${value}`;
+                
+                html += `<div>${statName}: <span class="${isNegative ? 'negative' : ''}">${displayValue}</span></div>`;
+            });
+            return html;
+        }
+
+        // ========== REVIEW FORM ========== //
+        document.getElementById('reviewForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('reviewerName').value.trim();
+            const email = document.getElementById('reviewerEmail').value.trim();
+            const rating = document.getElementById('reviewRating').value;
+            const message = document.getElementById('reviewMessage').value.trim();
+            
+            // Simple validation
+            if (!name || !email || !rating || !message) {
+                showError("Por favor, preencha todos os campos.");
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError("Por favor, insira um email válido.");
+                return;
+            }
+            
+            // Simulate submission
+            simulateSubmission();
+        });
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+
+        function simulateSubmission() {
+            // Show success message
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('reviewForm').reset();
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
